@@ -9,9 +9,200 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>QR Label Generator</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<main>
+			<h1>QR Label Generator</h1>
+
+			<form id="generator-form">
+				<input
+					type="text"
+					id="number-input"
+					placeholder="Enter number (e.g. 001213042026)"
+					required
+				/>
+				<button type="submit">Generate</button>
+			</form>
+
+			<div id="label-output"></div>
+		</main>
+
+		<script>
+			import qrcode from "qrcode-generator";
+
+			const form = document.getElementById("generator-form")!;
+			const output = document.getElementById("label-output")!;
+			const input = document.getElementById("number-input") as HTMLInputElement;
+
+			form.addEventListener("submit", (e) => {
+				e.preventDefault();
+				const number = input.value.trim();
+				if (!number) return;
+
+				const qr = qrcode(0, "M");
+				qr.addData(number);
+				qr.make();
+				const qrSvg = qr.createSvgTag({ cellSize: 5, margin: 0 });
+
+				output.innerHTML = `
+					<div class="label-card">
+						<div class="label-header">Clinical/Medical - Infectious - Infectious</div>
+						<hr class="label-divider" />
+						<div class="label-body">
+							<div class="label-info">
+								<div class="label-number">${number}</div>
+								<div class="label-meta">Internal - IGD - OK</div>
+							</div>
+							<div class="label-qr">${qrSvg}</div>
+						</div>
+					</div>
+				`;
+			});
+		</script>
+
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+					sans-serif;
+				background: #f0f2f5;
+				min-height: 100vh;
+				display: flex;
+				justify-content: center;
+				align-items: flex-start;
+				padding: 2rem;
+			}
+
+			main {
+				width: 100%;
+				max-width: 600px;
+			}
+
+			h1 {
+				text-align: center;
+				margin-bottom: 1.5rem;
+				color: #1a1a1a;
+				font-size: 1.5rem;
+			}
+
+			#generator-form {
+				display: flex;
+				gap: 0.5rem;
+				margin-bottom: 2rem;
+			}
+
+			#number-input {
+				flex: 1;
+				padding: 0.75rem 1rem;
+				font-size: 1rem;
+				border: 2px solid #d1d5db;
+				border-radius: 8px;
+				outline: none;
+				transition: border-color 0.2s;
+			}
+
+			#number-input:focus {
+				border-color: #2563eb;
+			}
+
+			button[type="submit"] {
+				padding: 0.75rem 1.5rem;
+				font-size: 1rem;
+				font-weight: 600;
+				background: #1a1a1a;
+				color: white;
+				border: none;
+				border-radius: 8px;
+				cursor: pointer;
+				transition: background 0.2s;
+			}
+
+			button[type="submit"]:hover {
+				background: #333;
+			}
+
+			/* Label card styles (applied to dynamically generated content) */
+			:global(.label-card) {
+				background: white;
+				border-radius: 16px;
+				border: 2px solid #1a1a1a;
+				overflow: hidden;
+				max-width: 520px;
+				margin: 0 auto;
+			}
+
+			:global(.label-header) {
+				background: #1a1a1a;
+				color: white;
+				font-size: 1.25rem;
+				font-weight: 700;
+				text-align: center;
+				padding: 0.75rem 1rem;
+			}
+
+			:global(.label-divider) {
+				border: none;
+				border-top: 2px solid #1a1a1a;
+				margin: 0;
+			}
+
+			:global(.label-body) {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 1.5rem 2rem;
+				gap: 1rem;
+			}
+
+			:global(.label-info) {
+				flex: 1;
+			}
+
+			:global(.label-number) {
+				font-size: 1.4rem;
+				font-weight: 700;
+				color: #1a1a1a;
+				margin-bottom: 0.25rem;
+				letter-spacing: 0.5px;
+			}
+
+			:global(.label-meta) {
+				font-size: 1.15rem;
+				font-weight: 600;
+				color: #1a1a1a;
+			}
+
+			:global(.label-qr) {
+				flex-shrink: 0;
+			}
+
+			:global(.label-qr svg) {
+				width: 150px;
+				height: 150px;
+			}
+
+			@media print {
+				body {
+					background: white;
+					padding: 0;
+				}
+
+				h1,
+				#generator-form {
+					display: none;
+				}
+
+				:global(.label-card) {
+					border: 2px solid #000;
+					box-shadow: none;
+				}
+			}
+		</style>
 	</body>
 </html>
